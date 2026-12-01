@@ -22,12 +22,16 @@ st.markdown(
 
 
 @st.cache_data
-def load_data(path: str) -> pd.DataFrame:
-    """Read once, clean once, cache the result (fast reruns on every filter change)."""
+def load_data(path):
     data = pd.read_csv(path)
-    data["InvoiceDate"] = pd.to_datetime(data["InvoiceDate"], errors="coerce")
-    data = data.dropna(subset=["InvoiceDate"])
-    data["Month"] = data["InvoiceDate"].dt.to_period("M").dt.to_timestamp()
+    for col in ["Total Sales", "Operating Profit"]:
+        data[col] = (
+            data[col]
+            .astype(str)
+            .str.replace(r"[$,]", "", regex=True)
+            .str.strip()
+        )
+        data[col] = pd.to_numeric(data[col], errors="coerce")
     return data
 
 
